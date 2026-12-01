@@ -55,7 +55,7 @@ flush_n_delete() {
     # Delete ipset sets. If we don't do them individually, then none
     # will be deleted unless they all can be.
     for set in $(${IPSET_BIN} list -name); do
-	    ${IPSET_BIN} destroy 2>/dev/null
+	    ${IPSET_BIN} destroy "$set" 2>/dev/null
 	    [[ $? -ne 0 ]] && ret=1
     done
 
@@ -64,6 +64,7 @@ flush_n_delete() {
 
 start_clean()
 {
+    local ret
     mkfifo -m go= "${TMP_FIFO}"
     [[ $? -ne 0 ]] && return 1
 
@@ -91,10 +92,11 @@ start_clean()
 
     # At last we can add the set members we haven't got
     ipset restore -! <${IPSET_DATA}
+    ret=$?
 
     rm ${TMP_FIFO}
 
-    return 0
+    return "$ret"
 }
 
 start() {
